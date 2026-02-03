@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keycloak Security Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Keycloak Security Practice</h1>
+      <p class="subtitle">Frontend → Order Service → Payment Service</p>
+    </header>
+
+    <section class="card">
+      <div class="row">
+        <button id="loginBtn" class="primary">Login</button>
+        <button id="logoutBtn" class="secondary" disabled>Logout</button>
+        <button id="refreshBtn" class="secondary" disabled>Refresh Token</button>
+      </div>
+      <div class="status">
+        <span id="statusDot" class="dot offline"></span>
+        <span id="statusText">Not authenticated</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Call protected endpoint</h2>
+      <p>Endpoint: <code>GET http://localhost:8081/orders/pay</code></p>
+      <div class="row">
+        <button id="callBtn" class="primary" disabled>Call Order Service</button>
+      </div>
+      <pre id="result" class="result">No call yet.</pre>
+    </section>
+
+    <section class="card">
+      <h2>Access Token</h2>
+      <pre id="token" class="token">-</pre>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/keycloak-js@24.0.1/dist/keycloak.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
