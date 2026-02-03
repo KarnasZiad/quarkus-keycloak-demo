@@ -83,13 +83,69 @@
   ],
   "roles": {
     "realm": [
+      { "name": "ORDER_VIEW" },
       { "name": "ORDER_CALL" },
-      { "name": "PAYMENT_CALL" }
+      { "name": "PAYMENT_VIEW" },
+      { "name": "PAYMENT_CALL" },
+      { "name": "SUPPORT" },
+      { "name": "ADMIN" }
     ]
   },
   "users": [
     {
-      "username": "demo",
+      "username": "sara.benali",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ORDER_VIEW"]
+    },
+    {
+      "username": "youssef.amine",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ORDER_CALL"]
+    },
+    {
+      "username": "noura.elhadi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["PAYMENT_VIEW"]
+    },
+    {
+      "username": "karim.haddad",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["PAYMENT_CALL"]
+    },
+    {
+      "username": "fatima.ziadi",
       "enabled": true,
       "emailVerified": true,
       "credentials": [
@@ -100,6 +156,19 @@
         }
       ],
       "realmRoles": ["ORDER_CALL", "PAYMENT_CALL"]
+    },
+    {
+      "username": "admin.mahdi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN", "SUPPORT"]
     },
     {
       "username": "service-account-order-service",
