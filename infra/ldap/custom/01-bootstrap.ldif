@@ -1,0 +1,23 @@
+dn: ou=people,dc=demo,dc=local
+objectClass: organizationalUnit
+ou: people
+
+dn: ou=groups,dc=demo,dc=local
+objectClass: organizationalUnit
+ou: groups
+
+dn: uid=alice,ou=people,dc=demo,dc=local
+objectClass: inetOrgPerson
+uid: alice
+sn: Alice
+cn: Alice Demo
+mail: alice@demo.local
+userPassword: demo
+
+dn: uid=bob,ou=people,dc=demo,dc=local
+objectClass: inetOrgPerson
+uid: bob
+sn: Bob
+cn: Bob Demo
+mail: bob@demo.local
+userPassword: demo
