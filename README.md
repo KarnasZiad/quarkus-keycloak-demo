@@ -198,6 +198,59 @@ Option 2: emit the user attribute into the token (so the frontend reads `tokenPa
 
 ---
 
+## Keycloak clustering & high availability (local)
+
+This repo includes a **separate** Docker Compose file for a **2-node Keycloak cluster** behind a **load balancer**, backed by a shared **PostgreSQL** database.
+
+Important:
+
+- Your default setup in [infra/docker-compose.yml](infra/docker-compose.yml) uses `start-dev`, which **disables distributed caches** (`--cache=local`) and therefore is **not a real cluster**.
+- The HA setup does **not** overwrite your current setup. It runs on a different port (`8180`) to avoid breaking anything.
+
+### A) Start the HA stack
+
+From the repo root:
+
+```powershell
+cd infra
+docker compose -p keycloak-ha -f docker-compose.ha.yml up -d
+```
+
+Access Keycloak through the load balancer:
+
+- `http://localhost:8180`
+
+Test the demo against the HA Keycloak (without changing code):
+
+- Frontend: add `keycloakUrl` in the URL, for example:
+  - `...?keycloakUrl=http://localhost:8180&realm=quarkus-realm`
+  - (Supported aliases: `keycloakUrl` or `kcUrl`)
+- Quarkus services: set `KEYCLOAK_URL` to `http://localhost:8180` when starting the services.
+
+### B) Verify the cluster formed
+
+Keycloak/Infinispan logs show a cluster view when nodes join/leave. Look for log id `ISPN000094`.
+
+```powershell
+docker compose -p keycloak-ha -f docker-compose.ha.yml logs --since=5m keycloak-1 | Select-String -Pattern "ISPN000094" -CaseSensitive:$false
+docker compose -p keycloak-ha -f docker-compose.ha.yml logs --since=5m keycloak-2 | Select-String -Pattern "ISPN000094" -CaseSensitive:$false
+```
+
+### C) Stop the HA stack
+
+```powershell
+cd infra
+docker compose -p keycloak-ha -f docker-compose.ha.yml down
+```
+
+If you also want to remove the HA database volume (this resets the HA Keycloak data):
+
+```powershell
+docker compose -p keycloak-ha -f docker-compose.ha.yml down -v
+```
+
+---
+
 ## Components
 
 ### Frontend

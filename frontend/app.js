@@ -3,14 +3,27 @@ function readConfig() {
   const realmFromUrl = urlParams.get("realm");
   const realmFromStorage = window.localStorage.getItem("kc_realm");
 
+  const keycloakUrlFromUrl = urlParams.get("keycloakUrl") || urlParams.get("kcUrl");
+  const keycloakUrlFromStorage = window.localStorage.getItem("kc_url");
+
   const realm = realmFromUrl || realmFromStorage || "quarkus-realm";
   if (realmFromUrl) {
     window.localStorage.setItem("kc_realm", realmFromUrl);
   }
 
-  // Keep it simple for the demo: Keycloak base URL is fixed locally.
-  // If you need to, we can also make this configurable the same way.
-  const keycloakUrl = "http://localhost:8080";
+  const normalizeUrl = (value) => {
+    if (!value) return value;
+    return value.endsWith("/") ? value.slice(0, -1) : value;
+  };
+
+  const keycloakUrl =
+    normalizeUrl(keycloakUrlFromUrl) ||
+    normalizeUrl(keycloakUrlFromStorage) ||
+    "http://localhost:8080";
+
+  if (keycloakUrlFromUrl) {
+    window.localStorage.setItem("kc_url", normalizeUrl(keycloakUrlFromUrl));
+  }
 
   return { keycloakUrl, realm, clientId: "frontend" };
 }
@@ -128,7 +141,7 @@ async function fetchUserInfo() {
 async function init() {
   try {
     if (originEl) {
-      originEl.textContent = `${window.location.origin} (realm=${keycloakRealm})`;
+      originEl.textContent = `${window.location.origin} (kc=${keycloakUrl}, realm=${keycloakRealm})`;
     }
 
     keycloak.onAuthError = (errorData) => {
