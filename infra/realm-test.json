@@ -1,0 +1,229 @@
+{
+  "realm": "quarkus-test",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "frontend",
+      "name": "frontend",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "rootUrl": "http://localhost:5500",
+      "baseUrl": "http://localhost:5500",
+      "redirectUris": [
+        "http://localhost:5500/*",
+        "http://127.0.0.1:5500/*",
+        "http://localhost:3000/*",
+        "http://localhost:8081/*",
+        "http://localhost:8082/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+        "http://localhost:3000",
+        "http://localhost:8081",
+        "http://localhost:8082"
+      ],
+      "protocolMappers": [
+        {
+          "name": "audience-order-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "order-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-payment-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "payment-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-profile-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "profile-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "order-service",
+      "name": "order-service",
+      "publicClient": false,
+      "secret": "ORDER_SECRET",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "bearerOnly": false,
+      "protocolMappers": [
+        {
+          "name": "audience-payment-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "payment-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "audience-profile-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "profile-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "payment-service",
+      "name": "payment-service",
+      "publicClient": false,
+      "secret": "PAYMENT_SECRET",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "bearerOnly": false,
+      "protocolMappers": [
+        {
+          "name": "audience-profile-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "profile-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "profile-service",
+      "name": "profile-service",
+      "publicClient": false,
+      "secret": "PROFILE_SECRET",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "bearerOnly": false
+    }
+  ],
+  "roles": {
+    "realm": [
+      { "name": "ORDER_VIEW" },
+      { "name": "ORDER_CALL" },
+      { "name": "PAYMENT_VIEW" },
+      { "name": "PAYMENT_CALL" },
+      { "name": "PROFILE_WRITE" },
+      { "name": "SUPPORT" },
+      { "name": "ADMIN" }
+    ]
+  },
+  "users": [
+    {
+      "username": "sara.benali",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ORDER_VIEW"]
+    },
+    {
+      "username": "youssef.amine",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ORDER_CALL"]
+    },
+    {
+      "username": "noura.elhadi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["PAYMENT_VIEW"]
+    },
+    {
+      "username": "karim.haddad",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["PAYMENT_CALL"]
+    },
+    {
+      "username": "fatima.ziadi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ORDER_CALL", "PAYMENT_CALL"]
+    },
+    {
+      "username": "admin.mahdi",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "demo",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADMIN", "SUPPORT"]
+    },
+    {
+      "username": "service-account-order-service",
+      "enabled": true,
+      "serviceAccountClientId": "order-service",
+      "realmRoles": ["PAYMENT_CALL", "PROFILE_WRITE"]
+    },
+    {
+      "username": "service-account-payment-service",
+      "enabled": true,
+      "serviceAccountClientId": "payment-service",
+      "realmRoles": ["PROFILE_WRITE"]
+    }
+  ]
+}

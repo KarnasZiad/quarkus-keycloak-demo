@@ -45,6 +45,16 @@
             "access.token.claim": "true",
             "id.token.claim": "false"
           }
+        },
+        {
+          "name": "audience-profile-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "profile-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
         }
       ]
     },
@@ -67,6 +77,16 @@
             "access.token.claim": "true",
             "id.token.claim": "false"
           }
+        },
+        {
+          "name": "audience-profile-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "profile-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
         }
       ]
     },
@@ -75,6 +95,28 @@
       "name": "payment-service",
       "publicClient": false,
       "secret": "PAYMENT_SECRET",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "bearerOnly": false,
+      "protocolMappers": [
+        {
+          "name": "audience-profile-service",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "profile-service",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "profile-service",
+      "name": "profile-service",
+      "publicClient": false,
+      "secret": "PROFILE_SECRET",
       "standardFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": true,
@@ -87,6 +129,7 @@
       { "name": "ORDER_CALL" },
       { "name": "PAYMENT_VIEW" },
       { "name": "PAYMENT_CALL" },
+      { "name": "PROFILE_WRITE" },
       { "name": "SUPPORT" },
       { "name": "ADMIN" }
     ]
@@ -174,7 +217,13 @@
       "username": "service-account-order-service",
       "enabled": true,
       "serviceAccountClientId": "order-service",
-      "realmRoles": ["PAYMENT_CALL"]
+      "realmRoles": ["PAYMENT_CALL", "PROFILE_WRITE"]
+    },
+    {
+      "username": "service-account-payment-service",
+      "enabled": true,
+      "serviceAccountClientId": "payment-service",
+      "realmRoles": ["PROFILE_WRITE"]
     }
   ]
 }

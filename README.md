@@ -5,6 +5,7 @@ End-to-end security practice project:
 - Browser **Frontend** authenticates users with **Keycloak** (OIDC + PKCE)
 - **order-service** (Quarkus) validates the user token and enforces RBAC
 - **order-service** calls **payment-service** using a **client_credentials** token (service-to-service)
+- **order-service** and **payment-service** call **profile-service** for user profile rules (service-to-service and/or user token)
 - Optional lab: **OpenLDAP + phpLDAPadmin** and Keycloak **User Federation** (LDAP)
 
 This repo is designed to be runnable locally on Windows.
@@ -24,6 +25,176 @@ Request flow:
 Roles are read from the Keycloak access token claim path:
 
 - `realm_access.roles`
+
+---
+
+## Multi-environments: dev/test/prod with multiple realms
+
+This demo supports the common approach “**one realm per environment**”:
+
+- `quarkus-realm` (dev)
+- `quarkus-test`
+- `quarkus-prod`
+
+Why:
+
+- clean separation of users/clients/roles between environments
+- easier testing of realm-level config (mappers, IdP, flows) without impacting prod
+
+### A) Import the 3 realms in Keycloak
+
+In [infra/docker-compose.yml](infra/docker-compose.yml), Keycloak starts with `--import-realm` and mounts:
+
+- `infra/realm-export.json` (realm `quarkus-realm`)
+- `infra/realm-test.json` (realm `quarkus-test`)
+- `infra/realm-prod.json` (realm `quarkus-prod`)
+
+Important (Keycloak behavior):
+
+- import creates a realm only if it does not exist yet
+- it will not overwrite an existing realm (so you can keep your local changes)
+
+### B) Switch realm in Quarkus services
+
+All services accept these environment variables:
+
+- `KEYCLOAK_URL` (default: `http://localhost:8080`)
+- `KEYCLOAK_REALM` (default: `quarkus-realm`)
+
+Example (PowerShell) to run services against the test realm:
+
+```powershell
+$env:KEYCLOAK_REALM = "quarkus-test"
+cd order-service; .\mvnw.cmd quarkus:dev
+```
+
+Do the same for `payment-service` and `profile-service` if you run them separately.
+
+### C) Switch realm in the frontend
+
+The frontend can select the realm via URL query parameter:
+
+- `http://localhost:5500/?realm=quarkus-test`
+
+It also stores the selected realm in `localStorage` (`kc_realm`) so you don’t have to retype it.
+
+---
+
+## External IdP: Google login + photo (picture)
+
+Keycloak can act as a broker: users authenticate with Google, and Keycloak issues the tokens used by the frontend and services.
+
+Important:
+
+- Identity Providers are configured **per realm**.
+- This repository does not store the Google client secret in Git, so the Google IdP is **not** included in the realm import JSON files.
+- If you recreated Keycloak with a fresh database/volume, you must re-apply the Google IdP config.
+
+Helper script (uses env vars, no secrets committed):
+
+```powershell
+$env:GOOGLE_CLIENT_ID = "..."
+$env:GOOGLE_CLIENT_SECRET = "..."
+cd infra
+./configure-google-idp.ps1 -Realm quarkus-realm
+```
+
+Run it again for `quarkus-test` / `quarkus-prod` if you want Google login in those realms.
+
+### A) Create OAuth credentials on Google Cloud
+
+1. Google Cloud Console → APIs & Services
+2. Configure OAuth consent screen (if not done)
+3. Credentials → Create Credentials → OAuth client ID
+4. Application type: **Web application**
+5. Add **Authorized redirect URI**:
+
+`http://localhost:8080/realms/quarkus-realm/broker/google/endpoint`
+
+> If your IdP alias is not `google`, replace it in the URL.
+
+You will get a **Client ID** and a **Client Secret**.
+
+### B) Configure the Google Identity Provider in Keycloak
+
+Keycloak Admin Console → Realm `quarkus-realm` → **Identity providers** → **Google**:
+
+- Client ID / Client Secret: from Google Cloud
+- Default scopes: `openid profile email`
+- (Recommended) First login flow: keep default
+
+After saving, you should see the “Sign in with Google” option on the Keycloak login page.
+
+### C) Import the profile picture into a user attribute
+
+To receive a photo URL, Google provides the standard OIDC claim `picture` (requires `profile` scope).
+
+In Keycloak: Identity providers → Google → **Mappers** → Add mapper:
+
+- Mapper type: **Attribute Importer**
+- Claim: `picture`
+- User Attribute Name: `picture`
+
+Now Keycloak stores the picture URL as a user attribute on first login.
+
+### D) Expose `picture` to the frontend (two options)
+
+Option 1 (recommended): call Keycloak **UserInfo** from the frontend.
+
+- Endpoint:
+  - `GET http://localhost:8080/realms/quarkus-realm/protocol/openid-connect/userinfo`
+- Header:
+  - `Authorization: Bearer <access-token>`
+
+This repo includes a **Fetch UserInfo** button in the frontend which will display the JSON and set the avatar if `picture` is present.
+
+Important: for `picture` to appear in **UserInfo**, Keycloak must map the stored user attribute into a claim for the `frontend` client.
+
+- Keycloak → Clients → `frontend` → **Client scopes / Mappers**
+- Add protocol mapper:
+  - Mapper type: **User Attribute**
+  - User Attribute: `picture`
+  - Token Claim Name: `picture`
+  - Claim JSON Type: `String`
+  - Add to userinfo: `ON`
+
+Option 2: emit the user attribute into the token (so the frontend reads `tokenParsed.picture`).
+
+- Keycloak → Clients → `frontend` → **Client scopes / Mappers**
+- Add protocol mapper:
+  - Mapper type: **User Attribute**
+  - User Attribute: `picture`
+  - Token Claim Name: `picture`
+  - Claim JSON Type: `String`
+  - Add to access token: `ON` (and/or ID token)
+  - (Optional) Add to userinfo: `ON`
+
+> Note: keeping tokens minimal is usually better; UserInfo is a clean place for “profile UI” data.
+
+### Troubleshooting: “I don’t see the Google button on login”
+
+- The Google button does **not** appear on the **Keycloak Admin Console** login (`/admin`). It appears on **realm** logins for applications.
+  - Quick test URL: `http://localhost:8080/realms/quarkus-realm/account/`
+- Ensure the provider is configured and visible:
+  - Admin Console → Realm `quarkus-realm` → Identity providers → Google
+  - `Enabled = ON`
+  - `Hide on login page = OFF`
+- If you are already logged in (SSO), you might not see the login screen at all.
+  - Use **Logout**, an incognito window, or clear Keycloak cookies.
+- This repository’s realm import does **not** include Google IdP by default (because it would require storing the Google client secret). You must configure it in the Admin Console.
+
+### Troubleshooting: “I logged in with Google but I don’t see the avatar”
+
+- First check what the frontend receives:
+  - Click **Fetch UserInfo** and inspect the JSON. If there is no `picture`, Keycloak is not emitting it.
+- Ensure Google provides it:
+  - Identity providers → Google → Default scopes should include `profile` (this demo requests `openid profile email`).
+- Ensure Keycloak stores it on the user:
+  - Identity providers → Google → Mappers → **Attribute Importer**: claim `picture` → user attribute `picture`
+  - Users → your user → Attributes: verify there is a `picture` attribute.
+    - If the user existed before you added the mapper, delete the user (demo only) and login again to re-import.
+- Ensure Keycloak exposes it to the `frontend` client:
+  - Clients → `frontend` → add **User Attribute** protocol mapper for `picture` with **Add to userinfo = ON** (and/or add to tokens).
 
 ---
 
@@ -63,6 +234,18 @@ Main protected endpoint:
 Main protected endpoint:
 
 - `GET http://localhost:8082/pay`
+
+### profile-service
+
+- Folder: `profile-service/`
+- Port: `8083`
+- Quarkus: `3.31.1` (Java `21`)
+- Purpose: user profile + rules used by other services
+
+Main endpoints:
+
+- `GET http://localhost:8083/profiles/me`
+- `POST http://localhost:8083/profiles/events`
 
 ### Infra (Keycloak + LDAP lab)
 
@@ -132,6 +315,13 @@ Service URL:
 - `http://localhost:8081`
 
 ### 4) Run the frontend
+
+### (Optional) Run profile-service
+
+```powershell
+cd profile-service
+.\mvnw.cmd quarkus:dev
+```
 
 Serve the `frontend/` folder with a static server.
 

@@ -16,12 +16,24 @@
     <section class="card">
       <div class="row">
         <button id="loginBtn" class="primary">Login</button>
+        <button id="googleLoginBtn" class="secondary">Login with Google</button>
         <button id="logoutBtn" class="secondary" disabled>Logout</button>
         <button id="refreshBtn" class="secondary" disabled>Refresh Token</button>
       </div>
       <div class="status">
         <span id="statusDot" class="dot offline"></span>
         <span id="statusText">Not authenticated</span>
+      </div>
+
+      <p class="hint">Origin: <code id="origin">-</code></p>
+
+      <div id="userBox" class="userbox" aria-live="polite">
+        <img id="avatar" class="avatar" alt="User avatar" referrerpolicy="no-referrer" />
+        <div class="usertext">
+          <div id="displayName" class="displayName">-</div>
+          <div id="displaySub" class="displaySub">-</div>
+        </div>
+        <button id="userinfoBtn" class="secondary" disabled>Fetch UserInfo</button>
       </div>
     </section>
 
@@ -30,6 +42,9 @@
       <p>Endpoint: <code>GET http://localhost:8081/orders/pay</code></p>
       <div class="row">
         <button id="callBtn" class="primary" disabled>Call Order Service</button>
+        <button id="failBtn" class="secondary" disabled>Call Payment (Fail)</button>
+        <button id="profileBtn" class="secondary" disabled>Get My Profile</button>
+        <button id="createCheckBtn" class="secondary" disabled>Order Create Check</button>
       </div>
       <pre id="result" class="result">No call yet.</pre>
     </section>

@@ -34,6 +34,12 @@ body {
   color: var(--muted);
 }
 
+.hint {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .card {
   background: var(--card);
   border-radius: 12px;
@@ -77,6 +83,42 @@ button:disabled {
   align-items: center;
   gap: 8px;
   margin-top: 12px;
+}
+
+.userbox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  flex-wrap: wrap;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #e5e7eb;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+}
+
+.usertext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 240px;
+}
+
+.displayName {
+  font-weight: 700;
+}
+
+.displaySub {
+  color: var(--muted);
+  font-size: 12px;
+  word-break: break-all;
 }
 
 .dot {

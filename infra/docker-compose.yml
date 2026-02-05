@@ -8,7 +8,10 @@ services:
       KEYCLOAK_ADMIN: admin
       KEYCLOAK_ADMIN_PASSWORD: admin
     volumes:
+      - keycloak-data:/opt/keycloak/data
       - ./realm-export.json:/opt/keycloak/data/import/realm-export.json
+      - ./realm-test.json:/opt/keycloak/data/import/realm-test.json
+      - ./realm-prod.json:/opt/keycloak/data/import/realm-prod.json
 
   openldap:
     image: osixia/openldap:1.5.0
@@ -33,5 +36,6 @@ services:
       - openldap
 
 volumes:
+  keycloak-data:
   openldap-data:
   openldap-config:
